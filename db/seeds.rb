@@ -10,9 +10,7 @@
 
 require 'random/formatter'
 
-5.times do
-  ApiKey.create!(
-    name: "salesforce",
-    scopes: [ "webhooks:ingest" ]
-  )
-end
+ApiKey.create!(
+  name: "salesforce",
+  scopes: [ "webhooks:ingest" ]
+)

@@ -18,4 +18,5 @@
 #
 class WebhookEvent < ApplicationRecord
   validates_presence_of :external_event_id, :event_type, :payload, :provider
+  validates_uniqueness_of :external_event_id
 end

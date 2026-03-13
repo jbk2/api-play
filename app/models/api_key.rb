@@ -16,4 +16,6 @@
 #
 class ApiKey < ApplicationRecord
   has_secure_token
+
+  validates_presence_of :name, :token
 end

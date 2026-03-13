@@ -7,3 +7,12 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+require 'random/formatter'
+
+5.times do
+  ApiKey.create!(
+    name: "salesforce",
+    scopes: [ "webhooks:ingest" ]
+  )
+end

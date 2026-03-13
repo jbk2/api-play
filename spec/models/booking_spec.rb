@@ -1,3 +1,22 @@
+# == Schema Information
+#
+# Table name: bookings
+#
+#  id             :bigint           not null, primary key
+#  customer_email :string           not null
+#  ticket_volume  :integer          not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  event_id       :integer          not null
+#
+# Indexes
+#
+#  index_bookings_on_event_id  (event_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (event_id => events.id)
+#
 require 'rails_helper'
 
 RSpec.describe Booking, type: :model do

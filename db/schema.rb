@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_13_114719) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_13_170006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "api_keys", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.string "revoked_at"
+    t.string "scopes", default: [], array: true
+    t.string "token"
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_api_keys_on_token", unique: true
+  end
 
   create_table "bookings", force: :cascade do |t|
     t.datetime "created_at", null: false

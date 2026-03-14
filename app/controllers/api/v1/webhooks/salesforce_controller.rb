@@ -9,7 +9,7 @@ class Api::V1::Webhooks::SalesforceController < ApplicationController
     )
 
     if webhook_event.save
-      # call ProcessSalesforceWebhookJob - which runs the IngestWebhookService
+      ProcessSalesforceWebhookJob.perform_later(webhook_event.id)
       render json: { data: webhook_event, message: "webhook call received, async pricessing"  },
       status: 202
     else

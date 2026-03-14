@@ -36,7 +36,7 @@ class Api::V1::Webhooks::SalesforceController < ApplicationController
 
   def salesforce_params
     # { "event_id": "abc123", "type": "contact.updated", "data": { } }
-    params.require(:webhook).permit(:event_id, :type, :data)
+    params.permit(:event_id, :type, :data)
   end
 
   def authenticate_api_key!

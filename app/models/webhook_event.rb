@@ -10,7 +10,7 @@
 #  status            :string
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
-#  external_event_id :integer
+#  external_event_id :string
 #
 # Indexes
 #

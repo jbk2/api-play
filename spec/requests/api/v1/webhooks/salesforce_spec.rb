@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe "Api::V1::Webhooks::Salesforce", type: :request do
   describe "POST /api/v1/webhooks/salesforce" do
     url = "/api/v1/webhooks/salesforce"
-    payload = { webhook: { "event_id": 1, "type": "contact.updated", "data": {} } }
+    payload = { "event_id": "1", "type": "contact.updated", "data": {} }
 
     context "with valid auth token, json, and unique event_id" do
       api_key = ApiKey.create(name: "salesforce", scopes: [ "webhooks:ingest" ])

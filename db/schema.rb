@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_13_170006) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_14_114059) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,7 +45,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_13_170006) do
     t.datetime "created_at", null: false
     t.string "error_message"
     t.string "event_type"
-    t.integer "external_event_id"
+    t.string "external_event_id"
     t.jsonb "payload"
     t.string "provider"
     t.string "status"

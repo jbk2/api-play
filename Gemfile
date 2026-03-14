@@ -51,4 +51,6 @@ group :development, :test do
   gem "rspec-rails", "~> 8.0.0"
 
   gem "annotaterb", "~> 4.22"
+
+  gem "factory_bot_rails"
 end

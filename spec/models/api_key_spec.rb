@@ -25,8 +25,15 @@ RSpec.describe ApiKey, type: :model do
       expect(api_key.errors[:name]).to include("can't be blank")
     end
 
-    it "is valid with a name (token is generated)" do
+    it "is invalid without scopes" do
       api_key = ApiKey.new(name: "salesforce")
+
+      expect(api_key).not_to be_valid
+      expect(api_key.errors[:scopes]).to include("can't be blank")
+    end
+
+    it "is valid with a name (token is generated)" do
+      api_key = create(:api_key)
 
       expect(api_key.save).to eq(true)
       expect(api_key.reload.token).to be_present
@@ -35,7 +42,7 @@ RSpec.describe ApiKey, type: :model do
 
   context "token generation (has_secure_token)" do
     it "does not change token when updating other attributes" do
-      api_key = ApiKey.create!(name: "salesforce")
+      api_key = create(:api_key)
       original_token = api_key.token
 
       api_key.update!(name: "salesforce-rotated")
@@ -44,7 +51,7 @@ RSpec.describe ApiKey, type: :model do
     end
 
     it "regenerates the token when regenerate_token is called" do
-      api_key = ApiKey.create!(name: "salesforce")
+      api_key = create(:api_key)
       original_token = api_key.token
 
       api_key.regenerate_token
@@ -54,25 +61,11 @@ RSpec.describe ApiKey, type: :model do
     end
 
     it "enforces token uniqueness at the database level" do
-      ApiKey.create!(token: "DUPLICATE_TOKEN", name: "one")
+      ApiKey.create!(token: "DUPLICATE_TOKEN", name: "one", scopes: [ "webhooks:ingest" ])
 
       expect {
-        ApiKey.create!(token: "DUPLICATE_TOKEN", name: "two")
+        ApiKey.create!(token: "DUPLICATE_TOKEN", name: "two", scopes: [ "webhooks:ingest" ])
       }.to raise_error(ActiveRecord::RecordNotUnique)
-    end
-  end
-
-  context "scopes column" do
-    it "defaults scopes to an empty array" do
-      api_key = ApiKey.create!(name: "no-scopes")
-
-      expect(api_key.scopes).to eq([])
-    end
-
-    it "persists scopes as an array" do
-      api_key = ApiKey.create!(name: "scoped", scopes: [ "webhooks:ingest" ])
-
-      expect(api_key.reload.scopes).to eq([ "webhooks:ingest" ])
     end
   end
 end

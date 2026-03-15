@@ -8,7 +8,7 @@
 #  event_type        :string
 #  payload           :jsonb
 #  provider          :string
-#  status            :string
+#  status            :string           default("received")
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  external_event_id :string

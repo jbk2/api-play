@@ -8,7 +8,7 @@
 #  event_type        :string
 #  payload           :jsonb
 #  provider          :string
-#  status            :string
+#  status            :string           default("received")
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  external_event_id :string
@@ -27,6 +27,14 @@ RSpec.describe WebhookEvent, type: :model do
 
       expect(event).to be_valid
       expect { event.save }.to change { WebhookEvent.count }.by(1)
+    end
+  end
+
+  context "status defaults to 'received'" do
+    it "automatically fills default column with 'received" do
+      event = create(:webhook_event)
+
+      expect(event.status).to eq("received")
     end
   end
 

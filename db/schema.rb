@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_15_143233) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_15_154208) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,7 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_15_143233) do
     t.string "external_event_id"
     t.jsonb "payload"
     t.string "provider"
-    t.string "status"
+    t.string "status", default: "received"
     t.datetime "updated_at", null: false
     t.index ["external_event_id"], name: "index_webhook_events_on_external_event_id"
     t.index ["provider", "external_event_id"], name: "index_webhook_events_on_provider_and_external_event_id", unique: true

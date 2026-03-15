@@ -1,6 +1,7 @@
 # == Schema Information
 #
 # Table name: bookings
+# Database name: primary
 #
 #  id             :bigint           not null, primary key
 #  customer_email :string           not null

@@ -1,6 +1,7 @@
 # == Schema Information
 #
 # Table name: api_keys
+# Database name: primary
 #
 #  id         :bigint           not null, primary key
 #  name       :string

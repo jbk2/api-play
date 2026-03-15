@@ -38,12 +38,4 @@ class Api::V1::Webhooks::SalesforceController < ApplicationController
     # { "event_id": "abc123", "type": "contact.updated", "data": { } }
     params.permit(:event_id, :type, :data)
   end
-
-  def authenticate_api_key!
-    token = request.headers["Authorization"]&.split(" ")&.last
-    @current_api_key = ApiKey.find_by(token: token)
-
-    render json: { error: "Authorization token not recognised" },
-      status: 401 unless @current_api_key
-  end
 end

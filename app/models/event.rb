@@ -11,7 +11,11 @@
 #  updated_at        :datetime         not null
 #
 class Event < ApplicationRecord
+  has_many :bookings
+
   validates_presence_of :title, :seat_capacity, :seat_availability
 
-  has_many :bookings
+  scope :last_100_with_bookings, -> {
+    includes(:bookings).order(created_at: :desc).limit(100)
+  }
 end

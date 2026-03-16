@@ -3,30 +3,37 @@ require 'rails_helper'
 RSpec.describe "Api::V1::Bookings", type: :request do
   describe "POST /api/v1/bookings" do
     context "successful requests" do
-      event = Event.create(title: "WestHam vs Arsenal - London Stadium", seat_capacity: 100, seat_availability: 100)
-      valid_booking_request_json = { event_id: event.id, customer_email: "test@test.com", ticket_volume: 2 }
-      # booking = Booking.new(event_id: event.id, customer_email: "test@test.com", ticket_volume: 1)
-      # response_success_json = { message: "successful booking creation", booking_id: booking.id, event_id: booking.event.id, ticket_volume: booking.ticket_volume }
       it "returns http created 201" do
-        post "/api/v1/bookings", params: { booking: valid_booking_request_json }, as: :json
+        # event = create(:event)
+        valid_booking = create(:two_ticket_booking)
+        post "/api/v1/bookings", params: { booking: valid_booking }, as: :json
 
         expect(response).to have_http_status(:created)
         json = JSON.parse(response.body)
-        expect(json.dig("data", "booking", "event_id")).to eq(event.id)
+        expect(json.dig("data", "booking", "event_id")).to eq(valid_booking.event.id)
       end
       it "decrements the events seat availability according to booking seat volume" do
+        # event = create(:event)
+        valid_booking = create(:two_ticket_booking)
+
         expect {
-          post "/api/v1/bookings", params: { booking: valid_booking_request_json }, as: :json
-      }.to change { event.reload.seat_availability }
-        .by(-valid_booking_request_json[:ticket_volume])
+          post "/api/v1/bookings", params: { booking: valid_booking }, as: :json
+      }.to change { valid_booking.event.reload.seat_availability }
+        .by(-valid_booking[:ticket_volume])
+      end
+    end
+
+    context "seats cannot be oversold in case of two simultaneous booking requests" do
+      it "doesn't double book seats" do
+        # event = create(:event,)
       end
     end
 
     context "errors" do
       it "returns a 404 not found error where the event is missing" do
-        event_missing_request_json = { event_id: 1000000, customer_email: "test@test.com", ticket_volume: 2 }
+        booking_missing_event = build(:two_ticket_booking, event_id: 1000000)
 
-        post "/api/v1/bookings", params: { booking: event_missing_request_json }, as: :json
+        post "/api/v1/bookings", params: { booking: booking_missing_event }, as: :json
 
         expect(response).to have_http_status(:not_found)
         json = JSON.parse(response.body)
@@ -34,10 +41,10 @@ RSpec.describe "Api::V1::Bookings", type: :request do
       end
 
       it "returns http :conflict 409 where the event has no availability" do
-        unavailable_event = Event.create(title: "WestHam vs Arsenal - London Stadium", seat_capacity: 100, seat_availability: 0)
-        valid_request_json = { event_id: unavailable_event.id, customer_email: "test@test.com", ticket_volume: 2 }
+        unavailable_event = create(:event, seat_availability: 0)
+        booking = build(:two_ticket_booking, event_id: unavailable_event.id)
 
-        post "/api/v1/bookings", params: { booking: valid_request_json }, as: :json
+        post "/api/v1/bookings", params: { booking: booking }, as: :json
 
         expect(response).to have_http_status(:conflict)
         json = JSON.parse(response.body)
@@ -45,10 +52,10 @@ RSpec.describe "Api::V1::Bookings", type: :request do
         expect(json.dig("error", "message")).to eq("Not enough seats available")
       end
       it "returns a 422 unprocessable entity with invalid email" do
-        event = Event.create(title: "WestHam vs Arsenal - London Stadium", seat_capacity: 100, seat_availability: 100)
-        email_empty_request_json = { event_id: event.id, customer_email: "", ticket_volume: 2 }
+        event = create(:event)
+        empty_email_booking = { event_id: event.id, customer_email: "", ticket_volume: 2 }
 
-        post "/api/v1/bookings", params: { booking: email_empty_request_json }, as: :json
+        post "/api/v1/bookings", params: { booking: empty_email_booking }, as: :json
 
         expect(response).to have_http_status(:unprocessable_content)
         json = JSON.parse(response.body)
@@ -56,7 +63,7 @@ RSpec.describe "Api::V1::Bookings", type: :request do
         expect(json.dig("error", "message")).to eq("Customer email can't be blank and Customer email must be a valid email")
       end
       it "returns a 422 unprocessable entity with missing :ticket_volume" do
-        event = Event.create(title: "WestHam vs Arsenal - London Stadium", seat_capacity: 100, seat_availability: 100)
+        event = create(:event)
         no_ticket_vol_request_json = { event_id: event.id, customer_email: "test@test.com" }
 
         post "/api/v1/bookings", params: { booking: no_ticket_vol_request_json }, as: :json

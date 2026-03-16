@@ -25,7 +25,34 @@ RSpec.describe "Api::V1::Bookings", type: :request do
 
     context "seats cannot be oversold in case of two simultaneous booking requests" do
       it "doesn't double book seats" do
-        # event = create(:event,)
+        event = create(:event, seat_availability: 2)
+
+        payload = {
+          event_id: event.id,
+          customer_email: "a@test.com",
+          ticket_volume: 2
+        }
+
+        responses = Queue.new
+
+        threads = 2.times.map do |i|
+          Thread.new do
+            post "/api/v1/bookings",
+              params: { booking: payload.merge(customer_email: "#{i}@test.com") },
+              as: :json
+            responses << response.status
+          end
+        end
+
+        threads.each(&:join)
+        statuses = 2.times.map { responses.pop }
+
+        expect(statuses.count(201)).to eq(1)
+        expect(statuses.count(409)).to eq(1)
+
+        event.reload
+        expect(event.seat_availability).to eq(0)
+        expect(event.bookings.count).to eq(1)
       end
     end
 

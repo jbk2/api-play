@@ -15,7 +15,7 @@ require 'rails_helper'
 RSpec.describe Event, type: :model do
   context "must have :title, :seat_capacity and :seat_availability atributes" do
     it "is valid with all correct attributes" do
-      valid_event = Event.new(title: "WestHam vs Arsenal - London Stadium", seat_capacity: 100, seat_availability: 50)
+      valid_event = build(:event)
       expect(valid_event).to be_valid
     end
 
